@@ -16,15 +16,20 @@ folder on any static host (GitHub Pages, Netlify, Vercel, etc.).
     click a row to open its video underneath, click again to close it.
     A tab can be linked directly: `index.html#film`, `#stills`,
     `#creative-direction`, `#design`.
+- `corporate.html` — corporate work (Stills · Film), always shown in day mode;
+  opened from **Corporate** in the header (left of the logo).
 - `about.html` — the photo with DOOOQQQQ (serif italic) on its bottom edge: outlined where it crosses the photo, solid below — and the bio.
 - `contact.html` — the 3-step request form (below).
 - `stills.html`, `film.html`, `creative-direction.html`, `design.html` — old
   addresses; they now redirect to the matching tab on the home page.
 - `admin.html` — private agenda editor (not linked anywhere).
 
+Link previews (WhatsApp, iMessage…) use `assets/img/og-image.jpg`, a
+screenshot of the home screen, via the `og:` tags in each page's head.
+
 Header (on every page): **moon** button (night / day theme, remembered per
 visitor) and the **music** button (a vinyl that spins while playing) on the
-left, a pill with the **logo** (home) and **About** in the centre, and
+left, a pill with **Corporate**, the **logo** (home) and **About** in the centre, and
 **Contact** on the right. Pages change without reloading, so the music
 never stops.
 

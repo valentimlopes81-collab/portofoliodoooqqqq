@@ -12,7 +12,6 @@
   const root = document.documentElement;
   const THEME_KEY = 'dq_theme';
   const DUR_KEY = 'dq_yt_durations';
-  const TABS = ['stills', 'film', 'creative-direction', 'design'];
   const scriptSrc = (document.currentScript && document.currentScript.src) || new URL('assets/js/ui.js', location.href).href;
 
   /* ---------------- theme ---------------- */
@@ -70,8 +69,11 @@
   }
 
   /* ---------------- WORK tabs ---------------- */
+  // The tabs come from the page: home has four, Corporate two.
+  const tabNames = (work) => Array.from(work.querySelectorAll('.tab')).map((t) => t.dataset.tab);
   function selectTab(work, name) {
-    if (!TABS.includes(name)) name = 'stills';
+    const names = tabNames(work);
+    if (!names.includes(name)) name = work.dataset.defaultTab || names[0];
     work.querySelectorAll('.tab').forEach((t) => {
       const on = t.dataset.tab === name;
       t.setAttribute('aria-selected', String(on));
@@ -98,7 +100,7 @@
     const work = document.getElementById('work');
     if (!work) return;
     const h = decodeURIComponent(location.hash.slice(1));
-    if (TABS.includes(h)) {
+    if (tabNames(work).includes(h)) {
       selectTab(work, h);
       if (scroll) work.scrollIntoView({ behavior: 'auto' });
     } else if (h === 'work' && scroll) {
@@ -125,7 +127,7 @@
           next.click();
         });
       });
-      selectTab(work, 'stills');
+      selectTab(work, work.dataset.defaultTab);
     }
     handleHash(true);
   }
@@ -501,7 +503,23 @@
 
   window.addEventListener('hashchange', () => handleHash(true));
 
+  /* ---------------- Corporate ----------------
+     Opening Corporate switches the site to day mode (as if the moon had
+     been pressed); if it is already in day mode nothing changes. */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[data-corporate]');
+    if (!a || currentTheme() === 'light') return;
+    applyTheme('light');
+    try { localStorage.setItem(THEME_KEY, 'light'); } catch (err) {}
+  }, true);
+  function syncCorporate() {
+    if (!document.querySelector('[data-page="corporate"]') || currentTheme() === 'light') return;
+    applyTheme('light');
+    try { localStorage.setItem(THEME_KEY, 'light'); } catch (e) {}
+  }
+
   function initUI() {
+    syncCorporate();
     bindTheme();
     syncHeader();
     syncHero();
