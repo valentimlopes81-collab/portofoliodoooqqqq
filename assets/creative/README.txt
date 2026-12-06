@@ -1,11 +1,8 @@
-CREATIVE DIRECTION GALLERY — photos (with a title on open)
-=========================================================
+CREATIVE DIRECTION — rows in WORK › Creative Direction (index.html)
+==================================================================
 
-Drop your images in THIS folder (assets/creative/). Any name is fine
-(spaces ok). Number them to set the order: 01-..., 02-...
+Same format as Film: one row per project ('TITLE', CLIENT, duration),
+and the video opens under the row when it is clicked.
 
-Each project shows its TITLE only when opened (one line at the bottom),
-just like the Design gallery. If a project has several images it can be a
-carousel. After uploading, send me for each project:
-  • the TITLE, and
-  • which files belong to it (in order).
+Upload a video here (or send a YouTube link) and tell me the title and
+the client.

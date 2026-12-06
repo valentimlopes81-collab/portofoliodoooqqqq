@@ -27,6 +27,7 @@
   }
 
   function reinit() {
+    if (typeof window.initUI === 'function') { try { window.initUI(); } catch (e) {} }
     if (typeof window.initSite === 'function') { try { window.initSite(); } catch (e) {} }
     if (typeof window.initContact === 'function') { try { window.initContact(); } catch (e) {} }
     // keep the footer year fresh
@@ -35,6 +36,7 @@
   }
 
   let navigating = false;
+  let currentPath = location.pathname;
 
   async function navigate(url, push) {
     if (navigating) return;
@@ -57,6 +59,7 @@
       if (newRight && curRight) curRight.innerHTML = newRight.innerHTML;
 
       if (push) history.pushState({ dq: true }, '', url);
+      currentPath = location.pathname;
       window.scrollTo({ top: 0, behavior: 'auto' });
       reinit();
     } catch (e) {
@@ -72,10 +75,20 @@
     const a = e.target.closest('a');
     if (!isInternal(a)) return;
     e.preventDefault();
-    const url = new URL(a.href, location.href).href;
-    if (url === location.href) return;
-    navigate(url, true);
+    const target = new URL(a.href, location.href);
+    // Same page, no anchor (e.g. the logo while already home): just glide to the top.
+    if (target.pathname === location.pathname && !target.hash) {
+      if (location.hash) { try { history.replaceState(history.state, '', target.pathname + target.search); } catch (err) {} }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    navigate(target.href, true);
   });
 
-  window.addEventListener('popstate', () => navigate(location.href, false));
+  // Back/forward: only refetch when the page itself changes — a change of
+  // #anchor on the same page is handled in place (see ui.js hashchange).
+  window.addEventListener('popstate', () => {
+    if (location.pathname === currentPath) return;
+    navigate(location.href, false);
+  });
 })();

@@ -1,13 +1,14 @@
-FILM GALLERY — videos (with a title on open)
-============================================
+FILM — videos shown as rows in WORK › Film (index.html)
+=======================================================
+
+Each project is one row:   01  'TITLE'  CLIENT  ............  mm:ss
+Clicking the row opens the video right under it; clicking again closes it.
 
 Two ways to add a film:
-  A) Upload the video file (.mp4 / .webm) here, plus a poster image
-     (a still frame) with a matching name, e.g.:
-       my-film.mp4  +  my-film.jpg
-  B) Or give me a YouTube / Vimeo link and I'll embed it (no upload).
+  A) Upload the video file (.mp4 / .mov) here, plus a poster frame
+     (jpg) in assets/img/ — the row uses data-video + data-poster.
+  B) Or a YouTube link — the row uses data-yt="VIDEO_ID" (several
+     ids separated by | make a small carousel inside the row).
 
-Each film shows its TITLE only when opened (one line at the bottom).
-After uploading (or sending links), tell me for each film:
-  • the TITLE, and
-  • the file names (or the link).
+Send me for each film: the title, the client and the file / link.
+The duration of YouTube rows is filled in automatically.

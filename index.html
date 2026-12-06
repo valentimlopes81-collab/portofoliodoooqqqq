@@ -4,72 +4,237 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DOOOQQQQ — Afonso Quintela</title>
-  <meta name="description" content="Afonso Quintela — stills, film, creative direction & design." />
+  <meta name="description" content="Afonso Quintela — stills, film, creative direction &amp; design." />
   <link rel="icon" href="assets/img/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="assets/img/favicon.png" />
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
+  <!-- day/night: applied before first paint so there is no flash -->
+  <script>try{if(localStorage.getItem('dq_theme')==='light'){document.documentElement.setAttribute('data-theme','light');document.querySelector('meta[name="theme-color"]').setAttribute('content','#ffffff');}}catch(e){}</script>
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="modulepreload" href="assets/js/hero3d.js" />
+  <link rel="modulepreload" href="assets/vendor/three/three.module.min.js" />
+  <link rel="modulepreload" href="assets/vendor/three/three.core.min.js" />
+  <link rel="modulepreload" href="assets/vendor/three/meshopt_decoder.module.js" />
+  <link rel="preload" href="assets/3d/logo.dqm" as="fetch" crossorigin />
+  <link rel="preload" href="assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Floating header: moon + music (left), logo / About pill (centre), Contact (right) -->
   <header class="site-header">
-    <a href="index.html" class="brand" aria-label="DOOOQQQQ — home">
-      <img class="brand__logo" src="assets/img/logo.png" alt="DOOOQQQQ"
-           onerror="this.closest('.brand').classList.add('is-fallback');" />
-      <span class="brand__text">DOOOQQQQ</span>
-    </a>
+    <div class="header__left">
+      <button class="icon-btn glass theme-toggle" type="button" aria-label="Switch to day mode" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </div>
+    <nav class="nav-pill glass" aria-label="Main">
+      <a href="index.html" class="nav-pill__item nav-pill__logo" aria-label="DOOOQQQQ — home">
+        <img src="assets/img/logo-mark.png" alt="DOOOQQQQ" width="129" height="144" />
+      </a>
+      <a href="about.html" class="nav-pill__item">About</a>
+    </nav>
     <div class="header__right">
       <a href="contact.html" class="btn-contact">Contact</a>
     </div>
   </header>
 
   <main>
-    <!-- Hero -->
-    <section class="wrap hero">
-      <div class="hero__text">
-        <h1 class="hero__title">DOOOQQQQ</h1>
-        <p class="hero__bio">
-          Afonso Quintela is a visual creative who expresses his vision and way
-          of thinking through stills, film, creative direction, and design. He
-          works with artists, brands, and like-minded people — from the first
-          idea to the final frame.
-        </p>
+    <!-- Full-screen hero: the logo as a 3D chrome object (drag to spin).
+         The PNG shows until the 3D model is ready, or if WebGL is missing. -->
+    <section class="hero" aria-label="DOOOQQQQ">
+      <h1 class="sr-only">DOOOQQQQ — Afonso Quintela</h1>
+      <div class="hero3d" id="hero3d">
+        <img class="hero3d__fallback" src="assets/img/logo-mark.png" alt="" width="129" height="144" />
       </div>
-      <div class="hero__media">
-        <!-- Upload your photo as assets/img/afonso-portrait.jpg and it shows
-             automatically; until then the placeholder below is used. -->
-        <img src="assets/img/afonso-portrait.jpg" alt="Afonso Quintela"
-             onerror="this.onerror=null;this.src='assets/img/afonso-portrait.svg';" />
-      </div>
+      <a href="#work" class="scroll-cue" aria-label="Scroll to work">
+        <svg viewBox="0 0 14 30" aria-hidden="true"><path d="M7 1.5v26M1.8 22.3 7 27.5l5.2-5.2"/></svg>
+      </a>
     </section>
 
-    <!-- Category buttons -->
-    <section class="wrap">
-      <div class="cats">
-        <a class="cat" href="stills.html">
-          <img src="assets/img/cover-stills.PNG" alt="Stills" />
-          <span class="cat__label">STILLS</span>
-        </a>
-        <a class="cat" href="film.html">
-          <img src="assets/img/cover-film.PNG" alt="Film" />
-          <span class="cat__label">FILM</span>
-        </a>
-        <a class="cat" href="creative-direction.html">
-          <img src="assets/img/cover-creative.jpeg" alt="Creative Direction" />
-          <span class="cat__label">CREATIVE<br />DIRECTION</span>
-        </a>
-        <a class="cat" href="design.html">
-          <img src="assets/img/cover-design.jpg" alt="Design" />
-          <span class="cat__label">DESIGN</span>
-        </a>
+    <!-- WORK — four tabs. Links can open a tab directly: index.html#film,
+         #stills, #creative-direction, #design -->
+    <section class="work wrap" id="work">
+      <div class="work__head">
+        <h2 class="work__title">Work<sup class="work__count" aria-hidden="true">[16]</sup></h2>
+        <div class="tabs" role="tablist" aria-label="Work">
+          <button class="tab" type="button" role="tab" id="tab-stills" aria-controls="panel-stills" aria-selected="true" data-tab="stills">Stills</button>
+          <button class="tab" type="button" role="tab" id="tab-film" aria-controls="panel-film" aria-selected="false" tabindex="-1" data-tab="film">Film</button>
+          <button class="tab" type="button" role="tab" id="tab-creative-direction" aria-controls="panel-creative-direction" aria-selected="false" tabindex="-1" data-tab="creative-direction">Creative Direction</button>
+          <button class="tab" type="button" role="tab" id="tab-design" aria-controls="panel-design" aria-selected="false" tabindex="-1" data-tab="design">Design</button>
+        </div>
+      </div>
+
+      <div class="work__panels">
+        <!-- STILLS — add a photo: drop it in assets/stills/ and copy one
+             <div class="item ...">…</div> block below. -->
+        <div class="work__panel is-active" id="panel-stills" role="tabpanel" aria-labelledby="tab-stills" data-panel="stills">
+          <div class="grid--masonry">
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/IMG_1475.jpg">
+            <img src="assets/stills/IMG_1475.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/IMG_1533.jpg">
+            <img src="assets/stills/IMG_1533.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/IMG_1536.jpg">
+            <img src="assets/stills/IMG_1536.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/IMG_1539.jpg">
+            <img src="assets/stills/IMG_1539.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/2e.jpg">
+            <img src="assets/stills/2e.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/4e.jpg">
+            <img src="assets/stills/4e.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/10e.jpg">
+            <img src="assets/stills/10e.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/11e.jpg">
+            <img src="assets/stills/11e.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/_SCF3856.jpg">
+            <img src="assets/stills/_SCF3856.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/_SCF3891.jpg">
+            <img src="assets/stills/_SCF3891.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/12e.jpg">
+            <img src="assets/stills/12e.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/diepretty-3-1.jpg">
+            <img src="assets/stills/diepretty-3-1.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/diepretty-2.jpg">
+            <img src="assets/stills/diepretty-2.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/espama-1.jpg">
+            <img src="assets/stills/espama-1.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/polaroids-4.jpg">
+            <img src="assets/stills/polaroids-4.jpg" alt="" loading="lazy" />
+          </div>
+          <div class="item item--tile" data-group="stills" data-full="assets/stills/polaroids-5.jpg">
+            <img src="assets/stills/polaroids-5.jpg" alt="" loading="lazy" />
+          </div>
+          </div>
+        </div>
+
+        <!-- FILM — one row per project: number, 'title', client, duration.
+             data-video = a local file, data-yt = YouTube id(s) separated by |.
+             Leave the duration empty for YouTube rows and it is read from
+             YouTube automatically. -->
+        <div class="work__panel" id="panel-film" role="tabpanel" aria-labelledby="tab-film" data-panel="film" hidden>
+          <ol class="rows">
+            <!-- CENA capsule teaser (uploaded .MOV) -->
+            <li class="row" data-video="assets/film/CENA%202NDTEASER.MOV" data-poster="assets/img/film-1-frame.jpg">
+              <button class="row__head" type="button" aria-expanded="false">
+                <span class="row__num">01</span>
+                <span class="row__title">'clothing brand'</span>
+                <span class="row__client">cena</span>
+                <span class="row__dur">00:04</span>
+              </button>
+              <div class="row__media"><div class="row__media-inner"><div class="row__player"></div></div></div>
+            </li>
+            <!-- CENA teaser (YouTube) -->
+            <li class="row" data-yt="cR1ygqvsfUk">
+              <button class="row__head" type="button" aria-expanded="false">
+                <span class="row__num">02</span>
+                <span class="row__title">'clothing brand'</span>
+                <span class="row__client">cena</span>
+                <span class="row__dur"></span>
+              </button>
+              <div class="row__media"><div class="row__media-inner"><div class="row__player"></div></div></div>
+            </li>
+            <!-- 2-part campaign (YouTube) — duration is the sum of both -->
+            <li class="row" data-yt="EJHDt2scJfg|4-XFWEnAS4M">
+              <button class="row__head" type="button" aria-expanded="false">
+                <span class="row__num">03</span>
+                <span class="row__title">'campaign'</span>
+                <span class="row__client">cena</span>
+                <span class="row__dur"></span>
+              </button>
+              <div class="row__media"><div class="row__media-inner"><div class="row__player"></div></div></div>
+            </li>
+            <li class="row" data-video="assets/film/export-final-1.mp4" data-poster="assets/img/export-final-1-frame.jpg">
+              <button class="row__head" type="button" aria-expanded="false">
+                <span class="row__num">04</span>
+                <span class="row__title">'website launch'</span>
+                <span class="row__client">doooqqqq</span>
+                <span class="row__dur">00:08</span>
+              </button>
+              <div class="row__media"><div class="row__media-inner"><div class="row__player"></div></div></div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- CREATIVE DIRECTION — same rows as Film -->
+        <div class="work__panel" id="panel-creative-direction" role="tabpanel" aria-labelledby="tab-creative-direction" data-panel="creative-direction" hidden>
+          <ol class="rows">
+            <!-- CENA launching party announcement (YouTube) -->
+            <li class="row" data-yt="T-s3qNXQ3Kk">
+              <button class="row__head" type="button" aria-expanded="false">
+                <span class="row__num">01</span>
+                <span class="row__title">'campaign'</span>
+                <span class="row__client">cena</span>
+                <span class="row__dur"></span>
+              </button>
+              <div class="row__media"><div class="row__media-inner"><div class="row__player"></div></div></div>
+            </li>
+            <!-- 2-part campaign (YouTube) — duration is the sum of both -->
+            <li class="row" data-yt="EJHDt2scJfg|4-XFWEnAS4M">
+              <button class="row__head" type="button" aria-expanded="false">
+                <span class="row__num">02</span>
+                <span class="row__title">'campaign'</span>
+                <span class="row__client">cena</span>
+                <span class="row__dur"></span>
+              </button>
+              <div class="row__media"><div class="row__media-inner"><div class="row__player"></div></div></div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- DESIGN — masonry grid; each tile opens its own gallery -->
+        <div class="work__panel" id="panel-design" role="tabpanel" aria-labelledby="tab-design" data-panel="design" hidden>
+          <div class="grid--masonry">
+            <!-- Carousel of every CARTAZ file (cover: CARTAZ FINAL) -->
+            <div class="item item--tile" data-type="gallery" data-title="FLYER CENA"
+                 data-images="assets/design/CARTAZ%20FINAL.png|assets/design/CARTAZ%20DJ%20DADDA.png|assets/design/CARTAZ%20DJ%20MONZZ%20(1).png|assets/design/CARTAZ%20DJ%20TEE%20(1).png|assets/design/CARTAZ%20SIPPINPURPP.png|assets/design/YURI%20CARTAZ%20FACE%201%20(1).png">
+              <img src="assets/design/CARTAZ%20FINAL.png" alt="Flyer evento CENA" loading="lazy" />
+            </div>
+
+            <!-- Digital print: design + real example -->
+            <div class="item item--tile" data-type="gallery" data-title="DIGITAL PRINT"
+                 data-images="assets/design/cover-design.jpg|assets/design/longsleeve.png">
+              <img src="assets/design/cover-design.jpg" alt="Digital print" loading="lazy" />
+            </div>
+
+            <!-- Screen print: design + real example -->
+            <div class="item item--tile" data-type="gallery" data-title="SCREEN PRINT (in collaboration with salto)"
+                 data-images="assets/design/Cena_Design_1_VIEW.png|assets/design/DSCF4157.JPG">
+              <img src="assets/design/Cena_Design_1_VIEW.png" alt="Screen print" loading="lazy" />
+            </div>
+
+            <!-- Single image, no title -->
+            <div class="item item--tile" data-type="image" data-full="assets/design/design%20espelho.png">
+              <img src="assets/design/design%20espelho.png" alt="" loading="lazy" />
+            </div>
+
+            <!-- Product content carousel: 3 Instagram-post videos (Hoodie,
+                 Longsleeve, White Tee) — same data-slides mechanism as the
+                 video+PDF carousel on Creative Direction. -->
+            <div class="item item--tile" data-type="gallery" data-title="PRODUCT CONTENT"
+                 data-slides="video:assets/design/product-hoodie.mp4|video:assets/design/product-longsleeve.mp4|video:assets/design/product-white-tee.mp4">
+              <img src="assets/img/product-hoodie-frame.jpg" alt="Product content" loading="lazy" />
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="site-footer" id="contact">
     <div class="footer__socials">
       <a class="social" href="https://www.instagram.com/doooqqqqqqq/" target="_blank" rel="noopener" aria-label="Instagram">
@@ -87,6 +252,7 @@
 
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
   <script src="assets/js/audio-player.js"></script>
+  <script src="assets/js/ui.js"></script>
   <script src="assets/js/site.js"></script>
   <script src="assets/js/contact.js"></script>
   <script src="assets/js/nav.js"></script>

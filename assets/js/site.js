@@ -20,44 +20,15 @@
     return url;
   }
 
-  // Clears any previous camera/lens/exposure caption before drawing the
-  // current slide's (metaItem may be null for a slide with no photo data).
-  function buildMeta(metaItem) {
-    media.querySelectorAll('.lightbox__meta').forEach((el) => el.remove());
-    if (!metaItem) return;
-    const left = [metaItem.dataset.camera, metaItem.dataset.lens].filter(Boolean).join(' — ');
-    const right = [
-      metaItem.dataset.iso ? 'ISO ' + metaItem.dataset.iso : null,
-      metaItem.dataset.shutter,
-      metaItem.dataset.aperture,
-    ].filter(Boolean).join(' · ');
-    if (!left && !right) return;
-    if (left) {
-      const el = document.createElement('span');
-      el.className = 'lightbox__meta lightbox__meta--left';
-      el.textContent = left;
-      media.appendChild(el);
-    }
-    if (right) {
-      const el = document.createElement('span');
-      el.className = 'lightbox__meta lightbox__meta--right';
-      el.textContent = right;
-      media.appendChild(el);
-    }
-  }
-
   let gallery = null; // { show(n), len } while a carousel is open
 
   // Slides come from data-slides (mixed video/image, "video:<url>" prefix
   // marks an embed), the older data-images (image-only galleries), or a
   // group of separate .item tiles sharing data-group (see openGroupGallery).
-  // metaItems, when given, is a same-length array of source .item elements
-  // (or null) used to redraw the camera/lens caption as slides change.
   function openGallery(item, opts) {
     const slides = (item.dataset.slides || item.dataset.images || '').split('|').filter(Boolean);
     const bgs = (item.dataset.bgs || '').split('|');
     if (!slides.length) return;
-    const metaItems = (opts && opts.metaItems) || null;
     const startIndex = (opts && opts.startIndex) || 0;
 
     const stage = document.createElement('div');
@@ -84,7 +55,6 @@
       media.classList.toggle('lightbox__media--pad', !!bg);
       media.style.background = bg || '';
       stage.appendChild(node);
-      if (metaItems) buildMeta(metaItems[i]); else buildMeta(null);
       count.textContent = (i + 1) + ' / ' + slides.length;
     }
 
@@ -171,7 +141,7 @@
     const startIndex = Math.max(0, members.indexOf(item));
     const proxy = document.createElement('div');
     proxy.dataset.images = members.map((m) => m.dataset.full).join('|');
-    openGallery(proxy, { startIndex, metaItems: members });
+    openGallery(proxy, { startIndex });
   }
 
   function open(item) {
@@ -219,7 +189,6 @@
       const img = document.createElement('img');
       img.src = src; img.alt = '';
       media.appendChild(img);
-      buildMeta(item);
     }
     addCaption(item);
     lb.classList.add('open');

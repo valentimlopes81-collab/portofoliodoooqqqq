@@ -9,16 +9,25 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
+  <!-- day/night: applied before first paint so there is no flash -->
+  <script>try{if(localStorage.getItem('dq_theme')==='light'){document.documentElement.setAttribute('data-theme','light');document.querySelector('meta[name="theme-color"]').setAttribute('content','#ffffff');}}catch(e){}</script>
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
 
+  <!-- Floating header: moon + music (left), logo / About pill (centre), Contact (right) -->
   <header class="site-header">
-    <a href="index.html" class="brand" aria-label="DOOOQQQQ — home">
-      <img class="brand__logo" src="assets/img/logo.png" alt="DOOOQQQQ"
-           onerror="this.closest('.brand').classList.add('is-fallback');" />
-      <span class="brand__text">DOOOQQQQ</span>
-    </a>
+    <div class="header__left">
+      <button class="icon-btn glass theme-toggle" type="button" aria-label="Switch to day mode" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </div>
+    <nav class="nav-pill glass" aria-label="Main">
+      <a href="index.html" class="nav-pill__item nav-pill__logo" aria-label="DOOOQQQQ — home">
+        <img src="assets/img/logo-mark.png" alt="DOOOQQQQ" width="129" height="144" />
+      </a>
+      <a href="about.html" class="nav-pill__item">About</a>
+    </nav>
     <div class="header__right">
       <a href="index.html" class="btn-contact">Close</a>
     </div>
@@ -124,6 +133,7 @@
 
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
   <script src="assets/js/audio-player.js"></script>
+  <script src="assets/js/ui.js"></script>
   <script src="assets/js/site.js"></script>
   <script src="assets/js/contact.js"></script>
   <script src="assets/js/nav.js"></script>

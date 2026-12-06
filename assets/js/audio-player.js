@@ -1,6 +1,9 @@
 /* ============================================================
-   DOOOQQQQ — floating music player (compact vertical card)
-   - small round button, top-left; opens an iOS-style "now playing" card
+   DOOOQQQQ — music player
+   - closed: a vinyl record button in the header (next to the moon),
+     spinning while a track plays
+   - open: an iOS-style "now playing" card drops below it (the cover
+     art is only shown here)
    - one play/pause toggle, prev/next, a draggable seek bar with times,
      and a speaker button that mutes on click plus a volume slider
    - no visible queue/playlist
@@ -105,19 +108,23 @@ function start() {
   const startTime = !freshOrder && typeof state.time === 'number' ? state.time : 0;
   const startVolume = typeof state.volume === 'number' ? state.volume : 0.8;
   const startMuted = !!state.muted;
-  const startExpanded = typeof state.expanded === 'boolean' ? state.expanded : (window.innerWidth > 640);
-
-  const NOTE = '<svg viewBox="0 0 24 24" class="icon-note"><path d="M9 18V5.5a1 1 0 0 1 .8-.98l9-1.8A1 1 0 0 1 20 3.7V16a3 3 0 1 1-2-2.83V6.42l-7 1.4V18a3 3 0 1 1-2 2.83V18Z"/></svg>';
+  // Closed by default so the home screen stays clean; remembered after that.
+  const startExpanded = typeof state.expanded === 'boolean' ? state.expanded : false;
 
   const root = document.createElement('div');
   root.className = 'audio-player' + (startExpanded ? ' is-open' : '') + (startMuted ? ' is-muted' : '');
   root.innerHTML = `
-    <button class="audio-player__toggle" aria-label="Music" aria-expanded="${startExpanded}">
-      <span class="audio-player__toggle-art">
-        <img class="audio-player__toggle-img" alt="" hidden />
-        ${NOTE}
-      </span>
-      <span class="audio-player__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <button class="audio-player__toggle icon-btn glass" type="button" aria-label="Music" aria-expanded="${startExpanded}">
+      <svg class="vinyl" viewBox="0 0 24 24" aria-hidden="true">
+        <circle class="vinyl__disc" cx="12" cy="12" r="11"/>
+        <circle class="vinyl__groove" cx="12" cy="12" r="9.3"/>
+        <circle class="vinyl__groove" cx="12" cy="12" r="7.7"/>
+        <circle class="vinyl__groove" cx="12" cy="12" r="6.1"/>
+        <path class="vinyl__shine" d="M4.9 8.6a7.9 7.9 0 0 1 3.7-3.8"/>
+        <circle class="vinyl__label" cx="12" cy="12" r="3.7"/>
+        <circle class="vinyl__hole" cx="12" cy="12" r="0.95"/>
+        <circle class="vinyl__hole" cx="12" cy="9.55" r="0.55"/>
+      </svg>
     </button>
 
     <div class="audio-player__bar" role="region" aria-label="Music player">
@@ -163,7 +170,8 @@ function start() {
       </div>
     </div>
   `;
-  document.body.appendChild(root);
+  // Lives in the header, right of the moon button (falls back to the page).
+  (document.querySelector('.header__left') || document.body).appendChild(root);
 
   const audio = new Audio();
   audio.preload = 'metadata';
@@ -172,8 +180,6 @@ function start() {
 
   const $ = (s) => root.querySelector(s);
   const toggleBtn = $('.audio-player__toggle');
-  const toggleImg = $('.audio-player__toggle-img');
-  const toggleFallback = $('.audio-player__toggle-art .icon-note');
   const closeBtn = $('.audio-player__close');
   const artImg = $('.audio-player__art-img');
   const artFallback = $('.audio-player__art-fallback');
@@ -226,7 +232,6 @@ function start() {
     titleEl.textContent = t.title;
     artistEl.textContent = t.artist || '';
     setArt(artImg, artFallback, t.cover);
-    setArt(toggleImg, toggleFallback, t.cover);
     updateMediaSession();
   }
 

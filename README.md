@@ -4,44 +4,50 @@ Static portfolio site. No build step — just open `index.html` or host the
 folder on any static host (GitHub Pages, Netlify, Vercel, etc.).
 
 ## Pages
-- `index.html` — home: `DOOOQQQQ` title, short bio, and 4 category buttons
-  (**Stills · Film · Creative Direction · Design**) that expand slightly on hover.
-- `stills.html` — grid of photos (click any to open it in a lightbox).
-- `film.html` — grid of videos with a title + role overlay and a play button.
-- `creative-direction.html` / `design.html` — grids with a title + role overlay.
+- `index.html` — home:
+  - **Hero** (full screen): the logo as an interactive **3D chrome object**
+    (drag to spin it; it keeps the momentum, then settles into a slow idle
+    turn; seen from behind it reads mirrored). A small arrow bottom-left
+    scrolls to the work.
+  - **WORK** with four tabs — **Stills · Film · Creative Direction · Design**.
+    Stills and Design are masonry grids that open in the lightbox; Film and
+    Creative Direction are numbered rows (`01 'TITLE' CLIENT … mm:ss`) —
+    click a row to open its video underneath, click again to close it.
+    A tab can be linked directly: `index.html#film`, `#stills`,
+    `#creative-direction`, `#design`.
+- `about.html` — photo, DOOOQQQQ and the bio.
+- `contact.html` — the 3-step request form (below).
+- `stills.html`, `film.html`, `creative-direction.html`, `design.html` — old
+  addresses; they now redirect to the matching tab on the home page.
+- `admin.html` — private agenda editor (not linked anywhere).
 
-Clicking any item opens it in a **lightbox**: the item's overlay text disappears
-and the rest of the site is blurred and darkened so clients can focus on the work.
+Header (on every page): **moon** button (night / day theme, remembered per
+visitor) and the **music** button (a vinyl that spins while playing) on the
+left, a pill with the **logo** (home) and **About** in the centre, and
+**Contact** on the right. Pages change without reloading, so the music
+never stops.
 
 ## How to add / change content
+All the work lives in `index.html`, inside `<section id="work">`; each panel
+has a short comment explaining its format.
 
-### Images (Stills, Creative Direction, Design)
-1. Drop your image into `assets/img/` (jpg, png, webp, or svg).
-2. Copy one of the `.item` blocks in the relevant `.html` page and update:
-   - `data-full="assets/img/your-file.jpg"` → the full-size image shown in the lightbox
-   - `<img src="assets/img/your-file.jpg">` → the thumbnail
-   - `item__title` → the project title (overlay)
-   - `item__role` → your role / short description (overlay)
+- **Stills / Design** — copy one `<div class="item item--tile" …>` block.
+  `data-full` is what opens in the lightbox; `data-images` /
+  `data-slides` make a gallery (`video:` prefix for a video slide).
+- **Film / Creative Direction** — copy one `<li class="row" …>` block:
+  `data-video` + `data-poster` for an uploaded file, or `data-yt="ID"`
+  for YouTube (`ID1|ID2` = several videos in one row). Leave
+  `row__dur` empty on YouTube rows and the duration is read from YouTube.
 
-### Videos (Film)
-- To play a real video in the lightbox, set `data-full` to a video file
-  (`.mp4`, `.webm`, `.mov`), and keep `data-poster` pointing at a preview image:
-  ```html
-  <div class="item item--video" data-type="video"
-       data-poster="assets/img/my-poster.jpg"
-       data-full="assets/img/my-film.mp4">
-    <img src="assets/img/my-poster.jpg" alt="" />
-    <span class="item__play"></span>
-    <div class="item__overlay">
-      <span class="item__title">My Film</span>
-      <span class="item__role">Short Film · Director</span>
-    </div>
-  </div>
-  ```
+## 3D logo
+`assets/3d/logo.dqm` is generated from `assets/img/logo.png` with the two
+scripts in `tools/logo3d/` (instructions at the top of each). The viewer
+is `assets/js/hero3d.js` (three.js, vendored in `assets/vendor/three/`).
+If WebGL isn't available the flat logo is shown instead.
 
-## Music player (floating, top-left, on every page)
-A small round button in the top-left corner opens a compact "now playing"
-card: one play/pause toggle, previous/next, a draggable seek bar with times,
+## Music player (header, on every page)
+The vinyl button in the header (it spins while a song plays) opens a compact
+"now playing" card: one play/pause toggle, previous/next, a draggable seek bar with times,
 and a speaker button that mutes on click plus a volume slider. There's no
 visible queue. It keeps playing as visitors move between pages (position,
 volume and current track are remembered), though browsers may require one
@@ -83,4 +89,6 @@ answers, addressed to `CONTACT_EMAIL`.
 - Replace the placeholder cover/content SVGs in `assets/img/` with real work.
 
 ## Fonts
-Uses **Archivo** (bold, uppercase) via Google Fonts to match the reference look.
+Apple's system font (SF Pro) on Apple devices, with **Inter** as the stand-in
+elsewhere; **Anton** for the big titles (WORK, DOOOQQQQ). All self-hosted in
+`assets/fonts/` (SIL Open Font License).
