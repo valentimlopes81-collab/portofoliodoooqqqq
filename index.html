@@ -13,6 +13,7 @@
   <!-- day/night: applied before first paint so there is no flash -->
   <script>try{if(localStorage.getItem('dq_theme')==='light'){document.documentElement.setAttribute('data-theme','light');document.querySelector('meta[name="theme-color"]').setAttribute('content','#ffffff');}}catch(e){}</script>
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="prefetch" href="assets/fonts/instrument-serif-latin-400-italic.woff2" />
   <link rel="modulepreload" href="assets/js/hero3d.js" />
   <link rel="modulepreload" href="assets/vendor/three/three.module.min.js" />
   <link rel="modulepreload" href="assets/vendor/three/three.core.min.js" />
@@ -33,7 +34,7 @@
       <a href="index.html" class="nav-pill__item nav-pill__logo" aria-label="DOOOQQQQ — home">
         <img src="assets/img/logo-mark.png" alt="DOOOQQQQ" width="129" height="144" />
       </a>
-      <a href="about.html" class="nav-pill__item">About</a>
+      <a href="about.html" class="nav-pill__item"><span class="nav-text">About</span></a>
     </nav>
     <div class="header__right">
       <a href="contact.html" class="btn-contact">Contact</a>
@@ -49,7 +50,9 @@
         <img class="hero3d__fallback" src="assets/img/logo-mark.png" alt="" width="129" height="144" />
       </div>
       <a href="#work" class="scroll-cue" aria-label="Scroll to work">
-        <svg viewBox="0 0 14 30" aria-hidden="true"><path d="M7 1.5v26M1.8 22.3 7 27.5l5.2-5.2"/></svg>
+        <span class="scroll-cue__line" aria-hidden="true"></span>
+        <span class="scroll-cue__shine" aria-hidden="true"></span>
+        <svg class="scroll-cue__head" viewBox="0 0 17 10" aria-hidden="true"><path d="M1 1.2 8.5 8.7 16 1.2"/></svg>
       </a>
     </section>
 

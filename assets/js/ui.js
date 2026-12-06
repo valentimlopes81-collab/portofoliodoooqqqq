@@ -328,6 +328,167 @@
     });
   }
 
+  /* ---------------- hero: living dot field ----------------
+     A faint grid of dots behind the 3D logo (home screen only). Dots
+     around the cursor light up and leave a short trail; every click or
+     touch — e.g. the finger that starts a scroll on a phone — sends a
+     ripple through them; a slow shimmer keeps it moving otherwise. */
+  function initHeroFx() {
+    const hero = document.querySelector('.hero');
+    if (!hero || hero.dataset.fx) return;
+    hero.dataset.fx = '1';
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hero__fx';
+    canvas.setAttribute('aria-hidden', 'true');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    hero.insertBefore(canvas, hero.firstChild);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let w = 0, h = 0, S = 20, cols = 0, rows = 0, ox = 0, oy = 0;
+    let energy = new Float32Array(0);
+    let rgb = '245,245,247';
+    function readColor() {
+      const m = getComputedStyle(root).getPropertyValue('--fg').trim().match(/^#([0-9a-f]{6})$/i);
+      rgb = m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)).join(',')
+              : (currentTheme() === 'light' ? '29,29,31' : '245,245,247');
+    }
+    readColor();
+
+    function resize() {
+      const r = hero.getBoundingClientRect();
+      w = Math.max(1, Math.round(r.width));
+      h = Math.max(1, Math.round(r.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      S = w < 700 ? 17 : 21;
+      cols = Math.floor(w / S) + 1;
+      rows = Math.floor(h / S) + 1;
+      ox = (w - (cols - 1) * S) / 2;
+      oy = (h - (rows - 1) * S) / 2;
+      energy = new Float32Array(cols * rows);
+      kick();
+    }
+
+    const pointer = { x: -1e4, y: -1e4, on: false };
+    const ripples = [];
+    const local = (cx, cy) => { const r = hero.getBoundingClientRect(); return [cx - r.left, cy - r.top]; };
+    function move(cx, cy) {
+      [pointer.x, pointer.y] = local(cx, cy);
+      pointer.on = true;
+      kick();
+    }
+    function ripple(cx, cy) {
+      if (still) return;
+      const [x, y] = local(cx, cy);
+      ripples.push({ x, y, t: performance.now() });
+      if (ripples.length > 5) ripples.shift();
+      kick();
+    }
+    const isMouse = (e) => e.pointerType === 'mouse' || e.pointerType === 'pen';
+    hero.addEventListener('pointermove', (e) => { if (isMouse(e)) move(e.clientX, e.clientY); });
+    hero.addEventListener('pointerdown', (e) => { if (isMouse(e)) ripple(e.clientX, e.clientY); });
+    hero.addEventListener('pointerleave', (e) => { if (isMouse(e)) pointer.on = false; });
+    hero.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      if (t) { ripple(t.clientX, t.clientY); move(t.clientX, t.clientY); }
+    }, { passive: true });
+    hero.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) move(t.clientX, t.clientY); }, { passive: true });
+    hero.addEventListener('touchend', () => { pointer.on = false; }, { passive: true });
+    hero.addEventListener('touchcancel', () => { pointer.on = false; }, { passive: true });
+
+    const LEVELS = 16;
+    const TAU = Math.PI * 2;
+    let raf = 0, last = 0, tick = 0, visible = true;
+
+    function draw(now) {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now;
+      const t = now / 1000;
+      const decay = Math.exp(-dt * 1.8);
+      const R = w < 700 ? 95 : 160;
+      const R2 = R * R;
+      for (let i = ripples.length - 1; i >= 0; i--) if (now - ripples[i].t > 1600) ripples.splice(i, 1);
+
+      const paths = new Array(LEVELS);
+      let peak = 0;
+      for (let j = 0; j < rows; j++) {
+        const y = oy + j * S;
+        for (let i = 0; i < cols; i++) {
+          const k = j * cols + i;
+          const x = ox + i * S;
+          let e = energy[k] * decay;
+          if (pointer.on) {
+            const dx = x - pointer.x, dy = y - pointer.y, d2 = dx * dx + dy * dy;
+            if (d2 < R2) { const f = 1 - Math.sqrt(d2) / R; const v = f * f; if (v > e) e = v; }
+          }
+          energy[k] = e;
+          if (e > peak) peak = e;
+          // ripples: a thin ring of light travelling outwards (no afterglow)
+          let ring = 0;
+          for (let r = 0; r < ripples.length; r++) {
+            const rp = ripples[r];
+            const age = (now - rp.t) / 1000;
+            const band = 1 - Math.abs(Math.hypot(x - rp.x, y - rp.y) - age * 460) / 26;
+            if (band > 0) { const v = band * band * (1 - age / 1.6) * 0.7; if (v > ring) ring = v; }
+          }
+          if (ring > e) e = ring;
+          // slow drifting patches of slightly brighter dots
+          const sh = still ? 0 : Math.max(0, Math.sin(x * 0.0105 + t * 0.5) * Math.sin(y * 0.013 - t * 0.36) * Math.sin((x + y) * 0.0042 + t * 0.2));
+          const a = Math.min(1, 0.055 + sh * 0.2 + e * 0.8);
+          const lvl = Math.min(LEVELS - 1, Math.floor(a * LEVELS));
+          const rad = 0.75 + e * 1.45;
+          const p = paths[lvl] || (paths[lvl] = new Path2D());
+          p.moveTo(x + rad, y);
+          p.arc(x, y, rad, 0, TAU);
+        }
+      }
+      ctx.clearRect(0, 0, w, h);
+      for (let l = 0; l < LEVELS; l++) {
+        if (!paths[l]) continue;
+        ctx.fillStyle = 'rgba(' + rgb + ',' + ((l + 0.5) / LEVELS).toFixed(3) + ')';
+        ctx.fill(paths[l]);
+      }
+      return peak;
+    }
+
+    function loop(now) {
+      raf = 0;
+      if (!hero.isConnected) { teardown(); return; }
+      if (!visible || document.hidden) return;
+      const busy = pointer.on || ripples.length;
+      // nothing happening but the shimmer: 30 fps is plenty
+      if (!busy && (tick++ & 1)) { raf = requestAnimationFrame(loop); return; }
+      const peak = draw(now);
+      if (still && !busy && peak < 0.01) return;      // reduced motion: draw, then rest
+      raf = requestAnimationFrame(loop);
+    }
+    function kick() {
+      if (!raf && visible && !document.hidden && hero.isConnected) { last = 0; raf = requestAnimationFrame(loop); }
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      visible = entries.some((en) => en.isIntersecting);
+      if (visible) kick();
+    });
+    io.observe(hero);
+    const ro = new ResizeObserver(resize);
+    ro.observe(hero);
+    const mo = new MutationObserver(() => { readColor(); kick(); });
+    mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    const onVis = () => kick();
+    document.addEventListener('visibilitychange', onVis);
+    function teardown() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      io.disconnect(); ro.disconnect(); mo.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+    }
+    resize();
+  }
+
   /* ---------------- scroll cue ---------------- */
   document.addEventListener('click', (e) => {
     const cue = e.target.closest && e.target.closest('.scroll-cue');
@@ -344,6 +505,7 @@
     bindTheme();
     syncHeader();
     syncHero();
+    initHeroFx();
     initWork();
     initRows();
   }

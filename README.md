@@ -7,15 +7,16 @@ folder on any static host (GitHub Pages, Netlify, Vercel, etc.).
 - `index.html` — home:
   - **Hero** (full screen): the logo as an interactive **3D chrome object**
     (drag to spin it; it keeps the momentum, then settles into a slow idle
-    turn; seen from behind it reads mirrored). A small arrow bottom-left
-    scrolls to the work.
+    turn; seen from behind it reads mirrored), over a dot field that lights
+    up around the cursor and ripples where the screen is touched. The tall
+    arrow on the left (with a light running down it) scrolls to the work.
   - **WORK** with four tabs — **Stills · Film · Creative Direction · Design**.
     Stills and Design are masonry grids that open in the lightbox; Film and
     Creative Direction are numbered rows (`01 'TITLE' CLIENT … mm:ss`) —
     click a row to open its video underneath, click again to close it.
     A tab can be linked directly: `index.html#film`, `#stills`,
     `#creative-direction`, `#design`.
-- `about.html` — photo, DOOOQQQQ and the bio.
+- `about.html` — DOOOQQQQ in a serif italic, half of it over the photo, and the bio.
 - `contact.html` — the 3-step request form (below).
 - `stills.html`, `film.html`, `creative-direction.html`, `design.html` — old
   addresses; they now redirect to the matching tab on the home page.
@@ -90,5 +91,6 @@ answers, addressed to `CONTACT_EMAIL`.
 
 ## Fonts
 Apple's system font (SF Pro) on Apple devices, with **Inter** as the stand-in
-elsewhere; **Anton** for the big titles (WORK, DOOOQQQQ). All self-hosted in
+elsewhere; **Anton** for the big titles (WORK, contact steps) and **Instrument
+Serif** italic for DOOOQQQQ on About. All self-hosted in
 `assets/fonts/` (SIL Open Font License).

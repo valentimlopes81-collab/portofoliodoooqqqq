@@ -146,7 +146,7 @@ function mount(el) {
   el.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envs = {};
   const envFor = (theme) => {
@@ -184,12 +184,13 @@ function mount(el) {
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // Logo is 2 units tall and ~1.8 wide. Fill ~66% of the height on
-    // desktop, ~84% of the width on narrow portrait screens.
+    // Logo is 2 units tall and ~1.8 wide. Fill ~33% of the height on
+    // desktop (~30% on phones), at most ~42% of the width on narrow screens.
+    // Keep in step with .hero3d__fallback in style.css.
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const fracH = w < 700 ? 0.6 : 0.66;
+    const fracH = w < 700 ? 0.3 : 0.33;
     const distH = 2 / (fracH * 2 * t);
-    const distW = 1.9 / (0.84 * 2 * t * camera.aspect);
+    const distW = 1.9 / (0.42 * 2 * t * camera.aspect);
     camera.position.set(0, 0, Math.max(distH, distW));
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
