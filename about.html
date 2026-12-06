@@ -38,12 +38,16 @@
   <main>
     <section class="about">
       <div class="about__stage">
-        <h1 class="about__title">DOOOQQQQ</h1>
         <!-- Upload your photo as assets/img/afonso-portrait.jpg -->
         <figure class="about__frame">
           <img class="about__photo" src="assets/img/afonso-portrait.jpg" alt="Afonso Quintela" width="1170" height="674"
                onerror="this.onerror=null;this.src='assets/img/afonso-portrait.svg';" />
         </figure>
+        <!-- two copies of the word: solid below the photo, outline over it -->
+        <h1 class="about__title" aria-label="DOOOQQQQ">
+          <span class="about__title-solid" aria-hidden="true">DOOOQQQQ</span>
+          <span class="about__title-line" aria-hidden="true">DOOOQQQQ</span>
+        </h1>
       </div>
       <p class="about__bio">
         <strong>Afonso Quintela</strong> is a visual creative who expresses his vision and way

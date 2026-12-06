@@ -16,7 +16,7 @@ folder on any static host (GitHub Pages, Netlify, Vercel, etc.).
     click a row to open its video underneath, click again to close it.
     A tab can be linked directly: `index.html#film`, `#stills`,
     `#creative-direction`, `#design`.
-- `about.html` — DOOOQQQQ in a serif italic, half of it over the photo, and the bio.
+- `about.html` — the photo with DOOOQQQQ (serif italic) on its bottom edge: outlined where it crosses the photo, solid below — and the bio.
 - `contact.html` — the 3-step request form (below).
 - `stills.html`, `film.html`, `creative-direction.html`, `design.html` — old
   addresses; they now redirect to the matching tab on the home page.
