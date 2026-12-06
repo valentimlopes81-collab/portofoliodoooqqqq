@@ -116,6 +116,11 @@
       const tabs = Array.from(work.querySelectorAll('.tab'));
       tabs.forEach((t, i) => {
         t.addEventListener('click', () => {
+          // Deep in a long grid? Bring the tabs back to the top first, so the
+          // shorter panel doesn't make the page jump (and wake the hero).
+          const bar = t.parentElement.getBoundingClientRect();
+          const headerH = 72;
+          if (bar.top < headerH) window.scrollBy({ top: bar.top - headerH - 12, behavior: 'auto' });
           const name = selectTab(work, t.dataset.tab);
           try { history.replaceState(history.state, '', '#' + name); } catch (e) {}
         });
@@ -260,12 +265,33 @@
     }).catch((e) => { ytApi = null; throw e; });
     return ytApi;
   }
+  // Reading a duration means loading a hidden YouTube player — heavy on a
+  // phone. So it only happens when the visitor is idle: 2.5 s after the last
+  // scroll / touch / click, in an idle slot, one video at a time, and it
+  // stops as soon as they leave the tab or start watching a video.
+  let lastInput = 0;
+  ['scroll', 'wheel', 'pointerdown', 'touchstart', 'keydown'].forEach((ev) =>
+    window.addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true, capture: true }));
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 200));
+  function whenQuiet() {
+    return new Promise((resolve) => {
+      const check = () => {
+        const wait = 2500 - (performance.now() - lastInput);
+        if (wait > 0) setTimeout(check, wait + 50);
+        else idle(resolve);
+      };
+      setTimeout(check, 1200);
+    });
+  }
   const probing = new Set();
-  async function probeYouTube(ids, done) {
-    let YT;
-    try { YT = await loadYT(); } catch (e) { return; }
+  async function probeYouTube(ids, done, keepGoing) {
+    let YT = null;
     for (const id of ids) {
       if (probing.has(id)) continue;
+      await whenQuiet();
+      if (!keepGoing()) return;
+      if (!YT) { try { YT = await loadYT(); } catch (e) { return; } }
+      if (!keepGoing()) return;
       probing.add(id);
       await new Promise((resolve) => {
         const host = document.createElement('div');
@@ -327,7 +353,7 @@
       cache[id] = secs;
       try { localStorage.setItem(DUR_KEY, JSON.stringify(cache)); } catch (e) {}
       fill();
-    });
+    }, () => panel.isConnected && panel.classList.contains('is-active') && !panel.querySelector('.row.is-open'));
   }
 
   /* ---------------- hero: living dot field ----------------
